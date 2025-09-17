@@ -3,21 +3,21 @@
   "placeholderImages": [
     {
       "id": "doctor-1",
-      "description": "Photo of a doctor smiling",
-      "imageUrl": "https://picsum.photos/seed/doc1/400/300",
-      "imageHint": "doctor smiling"
+      "description": "Interior of a modern hospital lobby",
+      "imageUrl": "https://picsum.photos/seed/hosp-lobby/400/300",
+      "imageHint": "hospital lobby"
     },
     {
       "id": "doctor-2",
-      "description": "Photo of a doctor with a stethoscope",
-      "imageUrl": "https://picsum.photos/seed/doc2/400/300",
-      "imageHint": "doctor stethoscope"
+      "description": "A well-equipped hospital room",
+      "imageUrl": "https://picsum.photos/seed/hosp-room/400/300",
+      "imageHint": "hospital room"
     },
     {
       "id": "doctor-3",
-      "description": "Photo of a pediatrician with a child",
-      "imageUrl": "https://picsum.photos/seed/doc3/400/300",
-      "imageHint": "pediatrician child"
+      "description": "Exterior of a modern medical center",
+      "imageUrl": "https://picsum.photos/seed/hosp-ext/400/300",
+      "imageHint": "medical center"
     },
     {
       "id": "hospital-1",
