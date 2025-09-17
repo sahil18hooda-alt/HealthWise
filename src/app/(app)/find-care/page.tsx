@@ -6,11 +6,17 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Star, MapPin, Search, Phone, Calendar } from 'lucide-react';
+import { Star, MapPin, Search, Phone, Calendar, Clock } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger, DialogClose } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import React from 'react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar as CalendarIcon } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { format } from 'date-fns';
+import { Calendar as CalendarComponent } from '@/components/ui/calendar';
+import { useAppointment } from '@/context/AppointmentContext';
 
 const careProviders = [
     {
@@ -75,8 +81,26 @@ const careProviders = [
     },
 ];
 
+const timeSlots = ['09:00 AM', '10:00 AM', '11:00 AM', '02:00 PM', '03:00 PM', '04:00 PM'];
+
+
 export default function FindCarePage() {
     const [selectedProvider, setSelectedProvider] = React.useState<(typeof careProviders)[0] | null>(null);
+    const [selectedDate, setSelectedDate] = React.useState<Date>();
+    const [selectedTime, setSelectedTime] = React.useState<string>('');
+    const { setAppointment } = useAppointment();
+
+    const handleBookAppointment = () => {
+        if (selectedProvider && selectedDate && selectedTime) {
+            setAppointment({
+                provider: selectedProvider,
+                date: selectedDate,
+                time: selectedTime,
+            });
+            setSelectedDate(undefined);
+            setSelectedTime('');
+        }
+    }
 
     return (
         <div className="space-y-8">
@@ -110,7 +134,7 @@ export default function FindCarePage() {
                     {careProviders.map((provider) => {
                         const image = PlaceHolderImages.find(img => img.id === provider.imageId);
                         return (
-                            <DialogTrigger key={provider.name} asChild onClick={() => setSelectedProvider(provider)}>
+                            <DialogTrigger key={provider.name} asChild onClick={() => { setSelectedProvider(provider); setSelectedDate(undefined); setSelectedTime(''); }}>
                                 <Card className="overflow-hidden transition-all hover:shadow-xl hover:-translate-y-1 cursor-pointer">
                                     {image && (
                                         <div className="relative h-48 w-full">
@@ -150,7 +174,7 @@ export default function FindCarePage() {
                     })}
                 </div>
                 {selectedProvider && (
-                    <DialogContent>
+                    <DialogContent className="sm:max-w-[425px]">
                         <DialogHeader>
                             <DialogTitle>{selectedProvider.name}</DialogTitle>
                             <DialogDescription>{selectedProvider.specialty}</DialogDescription>
@@ -164,11 +188,53 @@ export default function FindCarePage() {
                                 <Phone className="h-5 w-5 text-muted-foreground" />
                                 <span className="text-muted-foreground">{selectedProvider.phone}</span>
                             </div>
+                            <div className='border-t pt-4'>
+                                <h3 className='font-semibold mb-4'>Book an Appointment</h3>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                     <Popover>
+                                        <PopoverTrigger asChild>
+                                        <Button
+                                            variant={"outline"}
+                                            className={cn(
+                                            "w-full justify-start text-left font-normal",
+                                            !selectedDate && "text-muted-foreground"
+                                            )}
+                                        >
+                                            <CalendarIcon className="mr-2 h-4 w-4" />
+                                            {selectedDate ? format(selectedDate, "PPP") : <span>Pick a date</span>}
+                                        </Button>
+                                        </PopoverTrigger>
+                                        <PopoverContent className="w-auto p-0">
+                                        <CalendarComponent
+                                            mode="single"
+                                            selected={selectedDate}
+                                            onSelect={setSelectedDate}
+                                            initialFocus
+                                        />
+                                        </PopoverContent>
+                                    </Popover>
+                                    <Select onValueChange={setSelectedTime} value={selectedTime}>
+                                        <SelectTrigger>
+                                            <div className="flex items-center gap-2">
+                                                <Clock className="h-4 w-4" />
+                                                <SelectValue placeholder="Select a time" />
+                                            </div>
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {timeSlots.map(slot => (
+                                                <SelectItem key={slot} value={slot}>{slot}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            </div>
                         </div>
-                         <Button className="w-full">
-                            <Calendar className="mr-2 h-4 w-4" />
-                            Book Appointment
-                        </Button>
+                        <DialogClose asChild>
+                            <Button className="w-full" onClick={handleBookAppointment} disabled={!selectedDate || !selectedTime}>
+                                <Calendar className="mr-2 h-4 w-4" />
+                                Confirm Appointment
+                            </Button>
+                        </DialogClose>
                     </DialogContent>
                 )}
             </Dialog>
