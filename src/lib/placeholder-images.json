@@ -2,37 +2,37 @@
   "placeholderImages": [
     {
       "id": "doctor-1",
-      "description": "Photo of Dr. Emily Carter",
-      "imageUrl": "https://picsum.photos/seed/doc1/400/300",
-      "imageHint": "doctor portrait"
+      "description": "Photo of a modern hospital building in India",
+      "imageUrl": "https://picsum.photos/seed/hosp4/400/300",
+      "imageHint": "Indian hospital"
     },
     {
       "id": "doctor-2",
-      "description": "Photo of Dr. Ben Adams",
-      "imageUrl": "https://picsum.photos/seed/doc2/400/300",
-      "imageHint": "doctor smiling"
+      "description": "Photo of a hospital reception area in India",
+      "imageUrl": "https://picsum.photos/seed/hosp5/400/300",
+      "imageHint": "hospital interior"
     },
     {
       "id": "doctor-3",
-      "description": "Photo of Dr. Olivia Chen",
-      "imageUrl": "https://picsum.photos/seed/doc3/400/300",
-      "imageHint": "female doctor"
+      "description": "Photo of a hospital building with a blue sky",
+      "imageUrl": "https://picsum.photos/seed/hosp6/400/300",
+      "imageHint": "hospital building"
     },
     {
       "id": "hospital-1",
-      "description": "Photo of City General Hospital",
+      "description": "Photo of Indraprastha Apollo Hospital",
       "imageUrl": "https://picsum.photos/seed/hosp1/400/300",
       "imageHint": "hospital building"
     },
     {
       "id": "hospital-2",
-      "description": "Photo of Lakeside Medical Center",
+      "description": "Photo of Max Healthcare Hospital",
       "imageUrl": "https://picsum.photos/seed/hosp2/400/300",
       "imageHint": "modern hospital"
     },
     {
       "id": "hospital-3",
-      "description": "Photo of North Valley Clinic",
+      "description": "Photo of Fortis Escorts Heart Institute",
       "imageUrl": "https://picsum.photos/seed/hosp3/400/300",
       "imageHint": "clinic exterior"
     },
