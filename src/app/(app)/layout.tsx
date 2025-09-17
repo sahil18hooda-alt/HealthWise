@@ -1,0 +1,34 @@
+import { Icons } from '@/components/icons';
+import { SiteHeader } from '@/components/site-header';
+import { SidebarNav } from '@/components/sidebar-nav';
+import { Sidebar, SidebarContent, SidebarHeader, SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
+
+export default function AppLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <SidebarProvider>
+      <Sidebar>
+        <SidebarHeader>
+          <div className="flex items-center gap-2.5 p-2">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+              <Icons.logo className="h-5 w-5" />
+            </div>
+            <span className="text-xl font-semibold text-sidebar-foreground">HealthWise</span>
+          </div>
+        </SidebarHeader>
+        <SidebarContent className="p-2">
+          <SidebarNav />
+        </SidebarContent>
+      </Sidebar>
+      <SidebarInset>
+        <SiteHeader />
+        <main className="flex-1 p-4 md:p-6 lg:p-8 bg-background">
+            {children}
+        </main>
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}

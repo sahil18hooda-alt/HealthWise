@@ -1,0 +1,33 @@
+'use client';
+
+import { usePathname } from 'next/navigation';
+import Link from 'next/link';
+import { SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
+import { Stethoscope, Pill, MapPin } from 'lucide-react';
+
+const navItems = [
+  { href: '/symptom-checker', label: 'Symptom Checker', icon: Stethoscope },
+  { href: '/medication-interaction', label: 'Interaction Checker', icon: Pill },
+  { href: '/find-care', label: 'Find Care', icon: MapPin },
+];
+
+export function SidebarNav() {
+  const pathname = usePathname();
+
+  return (
+    <SidebarMenu>
+      {navItems.map((item) => (
+        <SidebarMenuItem key={item.href}>
+          <Link href={item.href} passHref legacyBehavior>
+            <SidebarMenuButton asChild isActive={pathname === item.href} tooltip={item.label}>
+              <span>
+                <item.icon />
+                <span>{item.label}</span>
+              </span>
+            </SidebarMenuButton>
+          </Link>
+        </SidebarMenuItem>
+      ))}
+    </SidebarMenu>
+  );
+}

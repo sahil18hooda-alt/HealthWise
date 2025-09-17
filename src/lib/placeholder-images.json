@@ -1,3 +1,46 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "doctor-1",
+      "description": "Photo of Dr. Emily Carter",
+      "imageUrl": "https://picsum.photos/seed/doc1/400/300",
+      "imageHint": "doctor portrait"
+    },
+    {
+      "id": "doctor-2",
+      "description": "Photo of Dr. Ben Adams",
+      "imageUrl": "https://picsum.photos/seed/doc2/400/300",
+      "imageHint": "doctor smiling"
+    },
+    {
+      "id": "doctor-3",
+      "description": "Photo of Dr. Olivia Chen",
+      "imageUrl": "https://picsum.photos/seed/doc3/400/300",
+      "imageHint": "female doctor"
+    },
+    {
+      "id": "hospital-1",
+      "description": "Photo of City General Hospital",
+      "imageUrl": "https://picsum.photos/seed/hosp1/400/300",
+      "imageHint": "hospital building"
+    },
+    {
+      "id": "hospital-2",
+      "description": "Photo of Lakeside Medical Center",
+      "imageUrl": "https://picsum.photos/seed/hosp2/400/300",
+      "imageHint": "modern hospital"
+    },
+    {
+      "id": "hospital-3",
+      "description": "Photo of North Valley Clinic",
+      "imageUrl": "https://picsum.photos/seed/hosp3/400/300",
+      "imageHint": "clinic exterior"
+    },
+    {
+      "id": "user-avatar",
+      "description": "User avatar",
+      "imageUrl": "https://picsum.photos/seed/user/40/40",
+      "imageHint": "person smiling"
+    }
+  ]
 }
