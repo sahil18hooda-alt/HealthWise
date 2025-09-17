@@ -1,22 +1,23 @@
+
 {
   "placeholderImages": [
     {
       "id": "doctor-1",
-      "description": "Photo of a modern hospital building in India",
-      "imageUrl": "https://picsum.photos/seed/hosp4/400/300",
-      "imageHint": "Indian hospital"
+      "description": "Photo of a doctor smiling",
+      "imageUrl": "https://picsum.photos/seed/doc1/400/300",
+      "imageHint": "doctor smiling"
     },
     {
       "id": "doctor-2",
-      "description": "Photo of a hospital reception area in India",
-      "imageUrl": "https://picsum.photos/seed/hosp5/400/300",
-      "imageHint": "hospital interior"
+      "description": "Photo of a doctor with a stethoscope",
+      "imageUrl": "https://picsum.photos/seed/doc2/400/300",
+      "imageHint": "doctor stethoscope"
     },
     {
       "id": "doctor-3",
-      "description": "Photo of a hospital building with a blue sky",
-      "imageUrl": "https://picsum.photos/seed/hosp6/400/300",
-      "imageHint": "hospital building"
+      "description": "Photo of a pediatrician with a child",
+      "imageUrl": "https://picsum.photos/seed/doc3/400/300",
+      "imageHint": "pediatrician child"
     },
     {
       "id": "hospital-1",
