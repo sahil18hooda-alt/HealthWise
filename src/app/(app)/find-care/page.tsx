@@ -9,56 +9,56 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 const careProviders = [
     {
         type: 'doctor',
-        name: 'Dr. Emily Carter',
+        name: 'Dr. Priya Sharma',
         specialty: 'Cardiologist',
         rating: 4.9,
         reviews: 128,
-        address: '123 Heart Lane, Medville',
+        address: '123 Karol Bagh, New Delhi',
         imageId: 'doctor-1'
     },
     {
         type: 'doctor',
-        name: 'Dr. Ben Adams',
+        name: 'Dr. Arjun Singh',
         specialty: 'Dermatologist',
         rating: 4.8,
         reviews: 94,
-        address: '456 Skin Street, Medville',
+        address: '456 Hauz Khas, New Delhi',
         imageId: 'doctor-2'
     },
     {
         type: 'hospital',
-        name: 'City General Hospital',
+        name: 'Indraprastha Apollo Hospital',
         specialty: 'General & Emergency Care',
         rating: 4.5,
         reviews: 512,
-        address: '789 Health Ave, Medville',
+        address: 'Sarita Vihar, New Delhi',
         imageId: 'hospital-1'
     },
     {
         type: 'doctor',
-        name: 'Dr. Olivia Chen',
+        name: 'Dr. Ananya Gupta',
         specialty: 'Pediatrician',
         rating: 5.0,
         reviews: 210,
-        address: '101 Child Way, Medville',
+        address: '101 Lajpat Nagar, New Delhi',
         imageId: 'doctor-3'
     },
     {
         type: 'hospital',
-        name: 'Lakeside Medical Center',
+        name: 'Max Healthcare Hospital',
         specialty: 'Specialized Surgery',
         rating: 4.7,
         reviews: 340,
-        address: '202 Lake Rd, Medville',
+        address: 'Saket, New Delhi',
         imageId: 'hospital-2'
     },
     {
         type: 'hospital',
-        name: 'North Valley Clinic',
+        name: 'Fortis Escorts Heart Institute',
         specialty: 'Family Medicine',
         rating: 4.6,
         reviews: 150,
-        address: '303 North St, Medville',
+        address: 'Okhla, New Delhi',
         imageId: 'hospital-3'
     },
 ];
