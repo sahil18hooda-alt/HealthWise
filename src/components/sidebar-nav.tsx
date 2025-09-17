@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
-import { Stethoscope, Pill, MapPin, Hospital, Activity } from 'lucide-react';
+import { Stethoscope, Pill, MapPin, Hospital, Activity, FileText } from 'lucide-react';
 
 const navItems = [
   { href: '/symptom-checker', label: 'Symptom Checker', icon: Stethoscope },
@@ -11,6 +11,7 @@ const navItems = [
   { href: '/find-care', label: 'Find Care', icon: MapPin },
   { href: '/admin-dashboard', label: 'Admin Dashboard', icon: Hospital },
   { href: '/patient-risk-prediction', label: 'Patient Risk', icon: Activity },
+  { href: '/clinical-documentation', label: 'Clinical Notes', icon: FileText },
 ];
 
 export function SidebarNav() {
