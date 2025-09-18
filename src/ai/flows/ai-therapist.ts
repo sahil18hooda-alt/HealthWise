@@ -35,10 +35,10 @@ Key Principles:
 - Keep your responses concise and easy to understand. Aim for 2-4 sentences.
 - Always remember the user's past conversation from the provided history.`,
   prompt: `{{#each history}}
-{{#if (eq role 'user')}}
-User: {{{content}}}
+{{#if (eq this.role 'user')}}
+User: {{{this.content}}}
 {{else}}
-Aura: {{{content}}}
+Aura: {{{this.content}}}
 {{/if}}
 {{/each}}
 User: {{{newMessage}}}
@@ -52,16 +52,7 @@ const aiTherapistFlow = ai.defineFlow(
     outputSchema: AITherapistOutputSchema,
   },
   async (input) => {
-    const { output } = await ai.generate({
-      prompt: prompt.prompt!,
-      history: input.history,
-      input: {
-        newMessage: input.newMessage,
-      },
-      output: {
-        schema: prompt.output.schema,
-      },
-    });
+    const { output } = await prompt(input);
     return output || '';
   }
 );
