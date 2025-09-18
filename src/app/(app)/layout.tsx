@@ -5,7 +5,7 @@ import { SidebarNav } from '@/components/sidebar-nav';
 import { AppointmentProvider } from '@/context/AppointmentContext';
 import { AppointmentReminder } from '@/components/appointment-reminder';
 import { Sidebar, SidebarContent, SidebarHeader, SidebarInset, SidebarProvider, SidebarFooter } from '@/components/ui/sidebar';
-import { AuthProvider } from '@/context/AuthContext';
+import { Toaster } from '@/components/ui/toaster';
 
 export default function AppLayout({
   children,
@@ -13,7 +13,6 @@ export default function AppLayout({
   children: React.ReactNode;
 }) {
   return (
-    <AuthProvider>
       <AppointmentProvider>
         <SidebarProvider>
           <Sidebar>
@@ -39,7 +38,7 @@ export default function AppLayout({
             </main>
           </SidebarInset>
         </SidebarProvider>
+        <Toaster />
       </AppointmentProvider>
-    </AuthProvider>
   );
 }
