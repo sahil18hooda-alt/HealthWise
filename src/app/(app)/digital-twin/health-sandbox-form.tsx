@@ -17,7 +17,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Slider } from '@/components/ui/slider';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
-import { simulateHealthOutcome, type SimulateHealthOutcomeOutput } from '@/ai/flows/simulate-health-outcome';
+import { simulateHealthOutcome } from '@/ai/flows/simulate-health-outcome';
+import type { SimulateHealthOutcomeOutput } from '@/ai/flows/simulate-health-outcome.dtos';
 
 const profileSchema = z.object({
   age: z.coerce.number().min(18, 'Must be at least 18.').max(100),
