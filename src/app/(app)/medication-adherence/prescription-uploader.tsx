@@ -1,7 +1,8 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { analyzePrescription, AnalyzePrescriptionOutput } from '@/ai/flows/analyze-prescription';
+import { analyzePrescription } from '@/ai/flows/analyze-prescription';
+import type { AnalyzePrescriptionOutput } from '@/ai/flows/analyze-prescription.dtos';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader2, Upload, FileCheck2, AlertTriangle } from 'lucide-react';
