@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useAuth } from '@/context/AuthContext';
-import { Files, QrCode, Upload, Loader2, FileCheck2, Trash2 } from 'lucide-react';
+import { Files, QrCode, Upload, Loader2 } from 'lucide-react';
 import { getDocuments, uploadDocument } from './actions';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
@@ -42,12 +42,14 @@ export default function HealthLockerPage() {
     const [state, formAction] = useActionState<FormState, FormData>(uploadDocument, null);
     const [documents, setDocuments] = useState<Document[]>([]);
     const [isLoadingDocs, setIsLoadingDocs] = useState(true);
-
+    const formRef = useRef<HTMLFormElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
-    const [selectedFile, setSelectedFile] = useState<File | null>(null);
+    const [fileName, setFileName] = useState('');
+
 
     useEffect(() => {
         if (user) {
+            setIsLoadingDocs(true);
             getDocuments(user.uid).then(docs => {
                 setDocuments(docs as Document[]);
                 setIsLoadingDocs(false);
@@ -64,27 +66,17 @@ export default function HealthLockerPage() {
             });
         }
         if (state?.success) {
-            setSelectedFile(null);
-            if(fileInputRef.current) fileInputRef.current.value = "";
+            formRef.current?.reset();
+            setFileName('');
              if (user) {
-                getDocuments(user.uid).then(docs => setDocuments(docs as Document[]));
+                setIsLoadingDocs(true);
+                getDocuments(user.uid).then(docs => {
+                    setDocuments(docs as Document[]);
+                    setIsLoadingDocs(false);
+                });
             }
         }
     }, [state, toast, user]);
-
-    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const file = event.target.files?.[0];
-        if (file) {
-            setSelectedFile(file);
-        }
-    };
-
-    const clearSelection = () => {
-        setSelectedFile(null);
-        if (fileInputRef.current) {
-            fileInputRef.current.value = '';
-        }
-    }
 
     if (!user) {
         return null; // Auth context handles redirects
@@ -106,7 +98,7 @@ export default function HealthLockerPage() {
             </div>
 
             <Card>
-                <form action={formAction}>
+                <form action={formAction} ref={formRef}>
                     <input type="hidden" name="userId" value={user.uid} />
                     <CardHeader>
                         <CardTitle>Upload New Document</CardTitle>
@@ -115,32 +107,25 @@ export default function HealthLockerPage() {
                     <CardContent>
                         <div className="flex justify-center rounded-lg border border-dashed border-gray-900/25 px-6 py-10 dark:border-gray-100/25">
                            <div className="text-center">
-                                {selectedFile ? (
-                                    <div className="flex flex-col items-center gap-2">
-                                        <FileCheck2 className="mx-auto h-12 w-12 text-green-500" />
-                                        <p className="font-medium">{selectedFile.name}</p>
-                                        <p className="text-xs text-muted-foreground">({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)</p>
-                                        <Button variant="ghost" size="sm" onClick={clearSelection} type="button">
-                                            <Trash2 className="mr-2 h-4 w-4" />
-                                            Remove
-                                        </Button>
-                                    </div>
-                                ) : (
-                                    <>
-                                        <Files className="mx-auto h-12 w-12 text-gray-400" />
-                                        <div className="mt-4 flex text-sm leading-6">
-                                            <label
-                                                htmlFor="file-upload"
-                                                className="relative cursor-pointer rounded-md font-semibold text-primary focus-within:outline-none focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 hover:text-primary/80"
-                                            >
-                                                <span>Upload a file</span>
-                                                <input ref={fileInputRef} id="file-upload" name="file-upload" type="file" className="sr-only" onChange={handleFileChange} />
-                                            </label>
-                                            <p className="pl-1">or drag and drop</p>
-                                        </div>
-                                        <p className="text-xs leading-5 text-muted-foreground">PDF, PNG, JPG up to 10MB</p>
-                                    </>
-                                )}
+                                <Files className="mx-auto h-12 w-12 text-gray-400" />
+                                <div className="mt-4 flex text-sm leading-6">
+                                    <label
+                                        htmlFor="file-upload"
+                                        className="relative cursor-pointer rounded-md font-semibold text-primary focus-within:outline-none focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 hover:text-primary/80"
+                                    >
+                                        <span>{fileName || 'Upload a file'}</span>
+                                        <input 
+                                            ref={fileInputRef} 
+                                            id="file-upload" 
+                                            name="file-upload" 
+                                            type="file" 
+                                            className="sr-only" 
+                                            onChange={(e) => setFileName(e.target.files?.[0]?.name || '')}
+                                        />
+                                    </label>
+                                    { !fileName && <p className="pl-1">or drag and drop</p> }
+                                </div>
+                                <p className="text-xs leading-5 text-muted-foreground">PDF, PNG, JPG up to 10MB</p>
                             </div>
                         </div>
                         {state?.errors?.file && <p className="text-sm font-medium text-destructive mt-2">{state.errors.file[0]}</p>}

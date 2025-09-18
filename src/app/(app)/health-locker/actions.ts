@@ -9,7 +9,7 @@ import { z } from 'zod';
 
 const fileSchema = z.object({
   file: z
-    .any()
+    .instanceof(File, { message: 'Please select a file.' })
     .refine((file) => file.size > 0, 'Please select a file.')
     .refine((file) => file.size <= 10 * 1024 * 1024, 'File size must be less than 10MB.'),
   userId: z.string(),
