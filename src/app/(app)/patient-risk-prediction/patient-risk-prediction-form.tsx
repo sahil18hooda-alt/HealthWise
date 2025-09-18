@@ -1,7 +1,7 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
-import { useEffect, useRef } from 'react';
+import { useFormStatus } from 'react-dom';
+import { useActionState, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -54,7 +54,7 @@ const riskLevelUI = {
 
 
 export function PatientRiskPredictionForm() {
-  const [state, formAction] = useFormState<PredictionState, FormData>(getPatientRiskPrediction, null);
+  const [state, formAction] = useActionState<PredictionState, FormData>(getPatientRiskPrediction, null);
   const { toast } = useToast();
   const form = useForm<FormValues>({
     resolver: zodResolver(riskPredictionSchema),

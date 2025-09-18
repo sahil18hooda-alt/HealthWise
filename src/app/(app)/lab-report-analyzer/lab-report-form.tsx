@@ -1,7 +1,7 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
-import { useEffect, useRef, useState } from 'react';
+import { useFormStatus } from 'react-dom';
+import { useActionState, useEffect, useRef, useState } from 'react';
 import { getLabReportAnalysis } from './actions';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -31,7 +31,7 @@ function SubmitButton() {
 }
 
 export function LabReportForm() {
-  const [state, formAction] = useFormState<FormState, FormData>(getLabReportAnalysis, null);
+  const [state, formAction] = useActionState<FormState, FormData>(getLabReportAnalysis, null);
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);

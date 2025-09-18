@@ -1,7 +1,7 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
-import { useEffect, useRef } from 'react';
+import { useFormStatus } from 'react-dom';
+import { useActionState, useEffect, useRef } from 'react';
 import { getClinicalNote } from './actions';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -36,7 +36,7 @@ function copyToClipboard(text: string, toast: (options: any) => void) {
 }
 
 export function ClinicalNoteForm() {
-  const [state, formAction] = useFormState<FormState, FormData>(getClinicalNote, null);
+  const [state, formAction] = useActionState<FormState, FormData>(getClinicalNote, null);
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);

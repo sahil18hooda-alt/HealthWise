@@ -1,7 +1,7 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
-import { useEffect, useRef } from 'react';
+import { useFormStatus } from 'react-dom';
+import { useActionState, useEffect, useRef } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -39,7 +39,7 @@ function SubmitButton() {
 }
 
 export function MedicationInteractionForm() {
-  const [state, formAction] = useFormState<InteractionState, FormData>(getMedicationInteractions, null);
+  const [state, formAction] = useActionState<InteractionState, FormData>(getMedicationInteractions, null);
   const { toast } = useToast();
   const form = useForm<FormValues>({
     resolver: zodResolver(medicationSchema),
