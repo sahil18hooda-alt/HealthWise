@@ -8,4 +8,3 @@ import '@/ai/flows/analyze-prescription.ts';
 import '@/ai'
 import '@/ai/flows/confirm-pill.ts';
 import '@/ai/flows/get-health-advice.ts';
-import '@/ai/flows/ai-therapist.ts';
