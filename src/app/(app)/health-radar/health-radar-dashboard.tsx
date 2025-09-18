@@ -10,46 +10,24 @@ import Image from 'next/image';
 import { Sun, Wind, Leaf, AlertTriangle, ShieldCheck, QrCode, Loader2 } from 'lucide-react';
 import { MOCK_DATA, type Scenario, type UserProfile } from './mock-data';
 import { getHealthAdvice, GetHealthAdviceOutput } from '@/ai/flows/get-health-advice';
+import { Progress } from '@/components/ui/progress';
 
-function RiskDial({ score }: { score: number }) {
+function RiskScoreIndicator({ score }: { score: number }) {
   const clampedScore = Math.min(Math.max(score, 0), 100);
-  const circumference = 2 * Math.PI * 40; // 2 * pi * radius (where radius is 40)
-  const strokeDashoffset = circumference - (clampedScore / 100) * (circumference / 2);
 
-  const getColor = (s: number) => {
-    if (s > 75) return 'hsl(var(--destructive))';
-    if (s > 40) return 'hsl(var(--chart-2))';
-    return 'hsl(var(--chart-1))';
+  const getColorClass = (s: number) => {
+    if (s > 75) return 'bg-destructive';
+    if (s > 40) return 'bg-yellow-500';
+    return 'bg-green-500';
   };
-  const color = getColor(clampedScore);
 
   return (
-    <div className="relative w-48 h-24 flex items-center justify-center">
-      <svg viewBox="0 0 100 50" className="w-full h-full overflow-visible">
-        {/* Background track */}
-        <path
-          d="M10 50 A 40 40 0 0 1 90 50"
-          stroke="hsl(var(--muted))"
-          strokeWidth="10"
-          fill="none"
-          strokeLinecap="round"
-        />
-        {/* Foreground progress */}
-        <path
-          d="M10 50 A 40 40 0 0 1 90 50"
-          stroke={color}
-          strokeWidth="10"
-          fill="none"
-          strokeLinecap="round"
-          strokeDasharray={`${circumference / 2} ${circumference}`}
-          strokeDashoffset={strokeDashoffset}
-          className="transition-all duration-1000 ease-out"
-        />
-      </svg>
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
-        <span className="text-2xl font-bold fill-foreground">{clampedScore}</span>
-        <p className="text-xs text-muted-foreground font-medium -mt-1">RISK SCORE</p>
-      </div>
+    <div className="w-full space-y-2">
+       <div className="flex justify-between items-baseline">
+        <span className="text-sm font-medium text-muted-foreground">RISK SCORE</span>
+        <span className="text-2xl font-bold">{clampedScore}</span>
+       </div>
+      <Progress value={clampedScore} className="h-3" indicatorClassName={getColorClass(clampedScore)} />
     </div>
   );
 }
@@ -153,7 +131,7 @@ export function HealthRadarDashboard() {
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <Card className="md:col-span-1 p-6 flex flex-col justify-center items-center">
-            <RiskDial score={selectedScenario.risk.score} />
+             <RiskScoreIndicator score={selectedScenario.risk.score} />
           </Card>
           <div className="md:col-span-2 space-y-4">
             <div className="grid grid-cols-3 gap-4 text-center">
