@@ -14,10 +14,10 @@ const navItems = [
   { href: '/lab-report-analyzer', label: 'Lab Report Analyzer', icon: Beaker },
   { href: '/health-sentinel', label: 'Health Sentinel', icon: Siren },
   { href: '/health-radar', label: 'Health Radar', icon: Leaf },
-  { href: '/digital-twin', label: 'Digital Twin', icon: HeartPulse },
   { href: '/admin-dashboard', label: 'Admin Dashboard', icon: Hospital },
   { href: '/patient-risk-prediction', label: 'Patient Risk', icon: Activity },
   { href: '/clinical-documentation', label: 'Clinical Notes', icon: FileText },
+  { href: '/ai-therapist', label: 'AI Therapist', icon: HeartPulse },
 ];
 
 export function SidebarNav() {
