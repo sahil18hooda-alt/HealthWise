@@ -1,15 +1,10 @@
 'use server';
 
-import { getAITherapistResponse, AITherapistInputSchema } from '@/ai/flows/ai-therapist';
+import { getAITherapistResponse } from '@/ai/flows/ai-therapist';
 import { z } from 'zod';
+import { AITherapistInputSchema } from '@/ai/flows/ai-therapist.dtos';
 
-const therapistActionSchema = z.object({
-  history: z.array(z.object({
-    role: z.enum(['user', 'model']),
-    content: z.string(),
-  })),
-  newMessage: z.string().min(1, 'Message cannot be empty.'),
-});
+const therapistActionSchema = AITherapistInputSchema;
 
 export async function getResponse(prevState: any, formData: FormData) {
   const historyRaw = formData.get('history');
