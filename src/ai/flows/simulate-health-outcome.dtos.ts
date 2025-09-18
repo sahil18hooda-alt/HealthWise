@@ -1,4 +1,3 @@
-'use server';
 /**
  * @fileOverview Data Transfer Objects for the simulateHealthOutcome flow.
  */
