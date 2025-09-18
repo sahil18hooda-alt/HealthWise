@@ -10,24 +10,50 @@ import Image from 'next/image';
 import { Sun, Wind, Leaf, AlertTriangle, ShieldCheck, QrCode, Loader2 } from 'lucide-react';
 import { MOCK_DATA, type Scenario, type UserProfile } from './mock-data';
 import { getHealthAdvice, GetHealthAdviceOutput } from '@/ai/flows/get-health-advice';
-import { Progress } from '@/components/ui/progress';
 
-function RiskScoreIndicator({ score }: { score: number }) {
+function RiskGauge({ score }: { score: number }) {
   const clampedScore = Math.min(Math.max(score, 0), 100);
+  const percentage = clampedScore / 100;
+  
+  // SVG parameters
+  const radius = 80;
+  const strokeWidth = 16;
+  const circumference = radius * Math.PI; // Half circle circumference
+  const offset = circumference - percentage * circumference;
 
-  const getColorClass = (s: number) => {
-    if (s > 75) return 'bg-destructive';
-    if (s > 40) return 'bg-yellow-500';
-    return 'bg-green-500';
+  const getColor = (s: number) => {
+    if (s > 75) return 'hsl(var(--destructive))'; // red
+    if (s > 40) return 'hsl(var(--chart-2))'; // yellow
+    return 'hsl(var(--chart-1))'; // green
   };
+  
+  const color = getColor(clampedScore);
 
   return (
-    <div className="w-full space-y-2">
-       <div className="flex justify-between items-baseline">
+    <div className="relative flex items-center justify-center h-48 w-full">
+      <svg width="200" height="100" viewBox="0 0 200 100">
+        <path
+          d="M 20 100 A 80 80 0 0 1 180 100"
+          stroke="hsl(var(--muted))"
+          strokeWidth={strokeWidth}
+          fill="none"
+          strokeLinecap="round"
+        />
+        <path
+          d="M 20 100 A 80 80 0 0 1 180 100"
+          stroke={color}
+          strokeWidth={strokeWidth}
+          fill="none"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          className="transition-all duration-1000 ease-in-out"
+        />
+      </svg>
+      <div className="absolute flex flex-col items-center justify-center" style={{top: '40%'}}>
+        <span className="text-3xl font-bold" style={{ color }}>{clampedScore}</span>
         <span className="text-sm font-medium text-muted-foreground">RISK SCORE</span>
-        <span className="text-2xl font-bold">{clampedScore}</span>
-       </div>
-      <Progress value={clampedScore} className="h-3" indicatorClassName={getColorClass(clampedScore)} />
+      </div>
     </div>
   );
 }
@@ -131,7 +157,7 @@ export function HealthRadarDashboard() {
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <Card className="md:col-span-1 p-6 flex flex-col justify-center items-center">
-             <RiskScoreIndicator score={selectedScenario.risk.score} />
+             <RiskGauge score={selectedScenario.risk.score} />
           </Card>
           <div className="md:col-span-2 space-y-4">
             <div className="grid grid-cols-3 gap-4 text-center">
