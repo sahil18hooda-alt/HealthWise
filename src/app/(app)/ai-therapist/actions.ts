@@ -1,3 +1,4 @@
+
 'use server';
 
 import { getAITherapistResponse } from '@/ai/flows/ai-therapist';
@@ -23,10 +24,10 @@ export async function getResponse(prevState: any, formData: FormData) {
 
   try {
     const result = await getAITherapistResponse({
-      history: validatedFields.data.history,
+      history: validatedFields.data.history.slice(0, -1), // Exclude the new user message from history for the prompt
       newMessage: validatedFields.data.newMessage,
     });
-    return { data: result };
+    return { data: result, history: historyRaw }; // Pass history back to client
   } catch (error) {
     console.error(error);
     return { message: 'An unexpected error occurred. Please try again.' };
