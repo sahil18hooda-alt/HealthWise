@@ -52,14 +52,14 @@ const aiTherapistFlow = ai.defineFlow(
     outputSchema: AITherapistOutputSchema,
   },
   async (input) => {
-    const { text } = await ai.generate({
-      prompt: {
-        ...prompt,
-        prompt: prompt.prompt!, // Ensure prompt string is passed
-      },
+    const { output } = await ai.generate({
+      prompt: prompt.prompt!,
       history: input.history,
-      promptVariables: input,
+      input: input,
+      output: {
+        schema: prompt.output.schema,
+      },
     });
-    return text;
+    return output || '';
   }
 );
