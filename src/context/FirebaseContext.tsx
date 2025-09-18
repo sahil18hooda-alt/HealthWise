@@ -7,12 +7,12 @@ import { getAuth, Auth } from 'firebase/auth';
 import { getStorage, FirebaseStorage } from 'firebase/storage';
 
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  projectId: "studio-5944054776-dfdef",
+  appId: "1:911304316031:web:dffe668abc1760ad171b4a",
+  storageBucket: "studio-5944054776-dfdef.firebasestorage.app",
+  apiKey: "AIzaSyDzXstUfzcK6FMmKj6inCBUgT4VgEQT8II",
+  authDomain: "studio-5944054776-dfdef.firebaseapp.com",
+  messagingSenderId: "911304316031",
 };
 
 type FirebaseContextType = {
