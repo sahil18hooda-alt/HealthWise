@@ -12,31 +12,59 @@ import { MOCK_DATA, type Scenario, type UserProfile } from './mock-data';
 import { getHealthAdvice, GetHealthAdviceOutput } from '@/ai/flows/get-health-advice';
 
 function RiskDial({ score }: { score: number }) {
-  const rotation = Math.min(Math.max(score, 0), 100) * 1.8; // Map 0-100 to 0-180 degrees
-  const getColor = (score: number) => {
-    if (score > 75) return 'hsl(var(--destructive))';
-    if (score > 40) return 'hsl(var(--chart-2))';
+  const clampedScore = Math.min(Math.max(score, 0), 100);
+  const circumference = 2 * Math.PI * 40; // 2 * pi * radius
+  const strokeDashoffset = circumference - (clampedScore / 100) * circumference;
+  const angle = (clampedScore / 100) * 180; // Map 0-100 score to 0-180 degrees
+
+  const getColor = (s: number) => {
+    if (s > 75) return 'hsl(var(--destructive))';
+    if (s > 40) return 'hsl(var(--chart-2))';
     return 'hsl(var(--chart-1))';
   };
-  const color = getColor(score);
+  const color = getColor(clampedScore);
 
   return (
-    <div className="relative w-48 h-24 overflow-hidden mx-auto">
-      <div className="absolute top-0 left-0 w-full h-full border-8 border-muted rounded-t-full border-b-0"></div>
-      <div
-        className="absolute top-0 left-0 w-full h-full border-8 rounded-t-full border-b-0 transition-all duration-500"
-        style={{
-          borderColor: color,
-          clipPath: `path('M 0 96 A 96 96 0 0 1 ${rotation > 90 ? 96 + 96 * Math.sin((rotation - 90) * Math.PI / 180) : 96 - 96 * Math.cos(rotation * Math.PI / 180)} ${rotation > 90 ? 96 - 96 * Math.cos((rotation-90) * Math.PI/180) : 96 - 96 * Math.sin(rotation * Math.PI/180)} L 96 96 Z')`,
-        }}
-      ></div>
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 text-center">
-        <div className="text-3xl font-bold" style={{ color }}>{score}</div>
-        <div className="text-xs text-muted-foreground">RISK SCORE</div>
-      </div>
+    <div className="relative w-48 h-24 flex items-end justify-center">
+      <svg viewBox="0 0 100 50" className="w-full h-full overflow-visible">
+        {/* Background track */}
+        <path
+          d="M10 50 A 40 40 0 0 1 90 50"
+          stroke="hsl(var(--muted))"
+          strokeWidth="10"
+          fill="none"
+          strokeLinecap="round"
+        />
+        {/* Foreground progress */}
+        <path
+          d="M10 50 A 40 40 0 0 1 90 50"
+          stroke={color}
+          strokeWidth="10"
+          fill="none"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={strokeDashoffset}
+          className="transition-all duration-1000 ease-out"
+        />
+        {/* Score text on the path */}
+        <text
+          x="50"
+          y="50"
+          textAnchor="middle"
+          dy="-15"
+          className="fill-foreground font-bold text-lg transition-all duration-1000 ease-out"
+          style={{ transform: `rotate(${angle}deg)`, transformOrigin: '50px 50px' }}
+        >
+          {clampedScore}
+        </text>
+         <text x="50" y="45" textAnchor="middle" className="text-xs fill-muted-foreground font-medium">
+          RISK SCORE
+        </text>
+      </svg>
     </div>
   );
 }
+
 
 function Heatmap() {
     return (
