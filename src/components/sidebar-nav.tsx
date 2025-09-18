@@ -3,10 +3,9 @@
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
-import { Stethoscope, Pill, MapPin, Hospital, Activity, FileText, Beaker, Heart } from 'lucide-react';
+import { Stethoscope, Pill, MapPin, Hospital, Activity, FileText, Beaker } from 'lucide-react';
 
 const navItems = [
-  { href: '/ai-therapist', label: 'AI Therapist', icon: Heart },
   { href: '/symptom-checker', label: 'Symptom Checker', icon: Stethoscope },
   { href: '/medication-interaction', label: 'Interaction Checker', icon: Pill },
   { href: '/find-care', label: 'Find Care', icon: MapPin },
