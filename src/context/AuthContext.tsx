@@ -43,7 +43,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (!user && !isPublicRoute) {
       router.push('/login');
     } else if (user && isAuthRoute) {
-      router.push('/health-locker');
+      router.push('/symptom-checker');
     }
   }, [user, loading, pathname, router]);
 
