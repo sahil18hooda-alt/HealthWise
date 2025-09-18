@@ -47,8 +47,13 @@ export default function HealthLockerPage() {
     const [documents, setDocuments] = useState<Document[]>([]);
     const [isLoadingDocs, setIsLoadingDocs] = useState(true);
     const formRef = useRef<HTMLFormElement>(null);
+    const [shareLink, setShareLink] = useState('');
     
-    const shareLink = typeof window !== 'undefined' ? `${window.location.origin}/shared-locker/${user?.uid}` : '';
+    useEffect(() => {
+      if (user) {
+        setShareLink(`${window.location.origin}/shared-locker/${user.uid}`);
+      }
+    }, [user]);
 
     const copyToClipboard = () => {
         navigator.clipboard.writeText(shareLink);
@@ -200,3 +205,5 @@ export default function HealthLockerPage() {
         </div>
     );
 }
+
+    
