@@ -12,10 +12,12 @@ export function useIsMobile() {
       setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
     };
 
+    // Check on initial client-side mount
     checkIsMobile(); 
     
     window.addEventListener("resize", checkIsMobile);
     
+    // Cleanup listener on component unmount
     return () => window.removeEventListener("resize", checkIsMobile);
   }, []);
 
