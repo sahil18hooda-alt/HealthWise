@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Power, Siren, Mic, ShieldCheck, AlertTriangle, PhoneCall, HeartPulse, User } from 'lucide-react';
+import { Power, Siren, Mic, ShieldCheck, AlertTriangle, PhoneCall, HeartPulse, User, Smartphone } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter } from '@/components/ui/alert-dialog';
@@ -22,37 +22,64 @@ interface SentinelDashboardProps {
 export function SentinelDashboard({ emergencyProfile }: SentinelDashboardProps) {
   const [isMonitoring, setIsMonitoring] = useState(false);
   const [hasMicPermission, setHasMicPermission] = useState<boolean | null>(null);
+  const [hasMotionPermission, setHasMotionPermission] = useState<boolean | null>(null);
   const [emergencyState, setEmergencyState] = useState<EmergencyState>('IDLE');
   const [emergencyType, setEmergencyType] = useState<EmergencyType>(null);
   const [countdown, setCountdown] = useState(30);
   const countdownIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const { toast } = useToast();
+  const lastShakeTime = useRef(0);
 
-  const handleToggleMonitoring = (checked: boolean) => {
-    setIsMonitoring(checked);
-    if (checked) {
-      requestMicPermission();
-    } else {
-      // Stop any monitoring processes if they were running
-      setHasMicPermission(null);
-    }
-  };
-
-  const requestMicPermission = async () => {
+  const requestPermissions = async () => {
+    // Microphone permissions
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       setHasMicPermission(true);
       toast({ title: 'Microphone access granted', description: 'AI Sentinel is listening for distress sounds.' });
-      // Clean up stream immediately as we are not using it for real in this demo
       stream.getTracks().forEach(track => track.stop());
     } catch (error) {
       setHasMicPermission(false);
-      setIsMonitoring(false); // Turn off monitoring if permission is denied
       toast({
         title: 'Microphone Access Denied',
         description: 'Please enable microphone permissions for distress call detection.',
         variant: 'destructive',
       });
+      return false;
+    }
+    
+    // Motion permissions (for iOS 13+)
+    if (typeof (DeviceMotionEvent as any).requestPermission === 'function') {
+      try {
+        const permissionState = await (DeviceMotionEvent as any).requestPermission();
+        if (permissionState === 'granted') {
+          setHasMotionPermission(true);
+        } else {
+          setHasMotionPermission(false);
+          toast({ title: 'Motion Access Denied', description: 'Please enable motion access for fall detection.', variant: 'destructive' });
+          return false;
+        }
+      } catch (error) {
+        setHasMotionPermission(false);
+        console.error("Motion permission error:", error);
+        return false;
+      }
+    } else {
+      // For non-iOS 13+ devices, permission is not required
+      setHasMotionPermission(true);
+    }
+    return true;
+  };
+  
+  const handleToggleMonitoring = async (checked: boolean) => {
+    if (checked) {
+      const permissionsGranted = await requestPermissions();
+      if(permissionsGranted) {
+        setIsMonitoring(true);
+      }
+    } else {
+      setIsMonitoring(false);
+      setHasMicPermission(null);
+      setHasMotionPermission(null);
     }
   };
 
@@ -77,6 +104,39 @@ export function SentinelDashboard({ emergencyProfile }: SentinelDashboardProps) 
   const sendAlert = () => {
      setEmergencyState('ALERT_SENT');
   }
+
+  useEffect(() => {
+    const handleDeviceMotion = (event: DeviceMotionEvent) => {
+      if (!isMonitoring) return;
+
+      const now = Date.now();
+      // Debounce to prevent multiple triggers in a short time
+      if (now - lastShakeTime.current < 5000) return;
+
+      const { accelerationIncludingGravity } = event;
+      const threshold = 30; // m/s^2 - a high value to indicate a sharp movement
+
+      if (accelerationIncludingGravity) {
+        const { x, y, z } = accelerationIncludingGravity;
+        if (x === null || y === null || z === null) return;
+        
+        const magnitude = Math.sqrt(x * x + y * y + z * z);
+        
+        if (magnitude > threshold) {
+          lastShakeTime.current = now;
+          triggerEmergency('Fall Detected');
+        }
+      }
+    };
+
+    if (isMonitoring && hasMotionPermission) {
+      window.addEventListener('devicemotion', handleDeviceMotion);
+    }
+
+    return () => {
+      window.removeEventListener('devicemotion', handleDeviceMotion);
+    };
+  }, [isMonitoring, hasMotionPermission]);
 
   useEffect(() => {
     if (emergencyState === 'TRIGGERED') {
@@ -144,7 +204,7 @@ export function SentinelDashboard({ emergencyProfile }: SentinelDashboardProps) 
               Sentinel Status
             </CardTitle>
             <CardDescription>
-              {isMonitoring ? "Monitoring is active. The AI is listening." : "Monitoring is off."}
+              {isMonitoring ? "Monitoring is active." : "Monitoring is off."}
             </CardDescription>
           </div>
           <div className="flex items-center space-x-2">
@@ -153,21 +213,23 @@ export function SentinelDashboard({ emergencyProfile }: SentinelDashboardProps) 
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className={`p-4 rounded-lg flex items-center gap-4 ${isMonitoring ? 'bg-green-500/10' : 'bg-muted'}`}>
+          <div className={`p-4 rounded-lg flex items-center gap-4 ${hasMicPermission === true ? 'bg-green-500/10' : 'bg-muted'}`}>
             <Mic className={`h-6 w-6 ${hasMicPermission === true ? 'text-green-600' : 'text-muted-foreground'}`} />
             <div>
               <h4 className="font-semibold">Distress Sound Detection</h4>
               <p className="text-sm text-muted-foreground">
-                {hasMicPermission === true ? 'Microphone active and ready.' : 'Requires microphone permission.'}
+                {hasMicPermission === true ? 'Microphone active.' : 'Requires microphone permission.'}
               </p>
             </div>
           </div>
 
-          <div className="p-4 rounded-lg bg-muted flex items-center gap-4">
-            <HeartPulse className="h-6 w-6 text-muted-foreground" />
+          <div className={`p-4 rounded-lg flex items-center gap-4 ${hasMotionPermission === true ? 'bg-green-500/10' : 'bg-muted'}`}>
+            <Smartphone className={`h-6 w-6 ${hasMotionPermission === true ? 'text-green-600' : 'text-muted-foreground'}`} />
             <div>
               <h4 className="font-semibold">Fall Detection (Accelerometer)</h4>
-              <p className="text-sm text-muted-foreground">Ready to detect sudden movements.</p>
+              <p className="text-sm text-muted-foreground">
+                {hasMotionPermission === true ? 'Device motion active.' : 'Requires motion sensor permission.'}
+              </p>
             </div>
           </div>
         </CardContent>
@@ -176,12 +238,9 @@ export function SentinelDashboard({ emergencyProfile }: SentinelDashboardProps) 
       <Card className="mt-6">
         <CardHeader>
             <CardTitle>Hackathon Demo Controls</CardTitle>
-            <CardDescription>Use these buttons to simulate emergency events.</CardDescription>
+            <CardDescription>Shake your device to simulate a fall, or use the button below.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col sm:flex-row gap-4">
-            <Button variant="destructive" onClick={() => triggerEmergency('Fall Detected')} className="flex-1">
-                <AlertTriangle className="mr-2 h-4 w-4" /> Simulate Fall
-            </Button>
             <Button variant="destructive" onClick={() => triggerEmergency('Distress Call Detected')} className="flex-1">
                 <PhoneCall className="mr-2 h-4 w-4" /> Simulate Distress Call
             </Button>
