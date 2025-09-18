@@ -55,7 +55,9 @@ const aiTherapistFlow = ai.defineFlow(
     const { output } = await ai.generate({
       prompt: prompt.prompt!,
       history: input.history,
-      input: input,
+      input: {
+        newMessage: input.newMessage,
+      },
       output: {
         schema: prompt.output.schema,
       },

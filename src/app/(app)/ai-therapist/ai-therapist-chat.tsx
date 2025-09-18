@@ -6,11 +6,11 @@ import { getResponse } from './actions';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Bot, Loader2, Send, User } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import type { AITherapistOutput } from '@/ai/flows/ai-therapist';
+import type { AITherapistOutput } from '@/ai/flows/ai-therapist.dtos';
 
 type Message = {
   role: 'user' | 'model';
@@ -38,10 +38,12 @@ export function AITherapistChat() {
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const { pending } = useFormStatus();
   
   const [messages, setMessages] = useState<Message[]>([
     { role: 'model', content: "Hello, I'm Aura. I'm here to listen. What's on your mind today?" }
   ]);
+  const [pendingUserMessage, setPendingUserMessage] = useState<string | null>(null);
 
   useEffect(() => {
     if (state?.message) {
@@ -50,12 +52,20 @@ export function AITherapistChat() {
         description: state.message,
         variant: 'destructive',
       });
+      setPendingUserMessage(null); // Clear pending message on error
     }
     if (state?.data) {
-      setMessages(prev => [...prev, { role: 'model', content: state.data! }]);
+      const newMessages: Message[] = [];
+      if (pendingUserMessage) {
+        newMessages.push({ role: 'user', content: pendingUserMessage });
+      }
+      newMessages.push({ role: 'model', content: state.data });
+      
+      setMessages(prev => [...prev, ...newMessages]);
+      setPendingUserMessage(null);
       formRef.current?.reset();
     }
-  }, [state, toast]);
+  }, [state, toast, pendingUserMessage]);
 
   useEffect(() => {
     if (scrollAreaRef.current) {
@@ -64,12 +74,12 @@ export function AITherapistChat() {
             behavior: 'smooth',
         });
     }
-  }, [messages]);
+  }, [messages, pendingUserMessage]);
   
   const handleFormSubmit = (formData: FormData) => {
     const newMessage = formData.get('newMessage') as string;
-    if (newMessage.trim()) {
-        setMessages(prev => [...prev, { role: 'user', content: newMessage }]);
+    if (newMessage.trim() && !pending) {
+        setPendingUserMessage(newMessage);
         formData.set('history', JSON.stringify(messages));
         formAction(formData);
     }
@@ -96,7 +106,17 @@ export function AITherapistChat() {
               )}
             </div>
           ))}
-          {useFormStatus().pending && (
+          {pendingUserMessage && (
+             <div className="flex items-start gap-4 justify-end">
+                <div className="bg-primary text-primary-foreground max-w-[75%] rounded-lg p-3 text-sm">
+                    <p>{pendingUserMessage}</p>
+                </div>
+                <Avatar className="h-8 w-8">
+                    <AvatarFallback><User /></AvatarFallback>
+                </Avatar>
+            </div>
+          )}
+          {pending && (
              <div className="flex items-start gap-4">
                 <Avatar className="h-8 w-8">
                   <AvatarFallback><Bot /></AvatarFallback>
@@ -118,6 +138,7 @@ export function AITherapistChat() {
               className="flex-1 resize-none"
               rows={1}
               required
+              disabled={pending}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();
