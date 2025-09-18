@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
 
 export default function Home() {
-  redirect('/health-locker');
+  redirect('/symptom-checker');
 }
