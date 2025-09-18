@@ -206,41 +206,8 @@ export function HealthRadarDashboard() {
         </CardContent>
       </Card>
       
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-1 gap-6">
         <Heatmap />
-        <Card className="flex flex-col justify-center">
-          <CardHeader>
-            <CardTitle>Shareable Health Report</CardTitle>
-            <CardDescription>Share an anonymized snapshot of your current risk profile with your doctor or family.</CardDescription>
-          </CardHeader>
-          <CardContent className="text-center">
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button>
-                  <QrCode className="mr-2 h-4 w-4" />
-                  Generate QR Code
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-xs">
-                <DialogHeader>
-                  <DialogTitle>Share Your Report</DialogTitle>
-                  <DialogDescription>
-                    Anyone with this QR code can view a temporary, anonymized summary of your health radar.
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="p-4 bg-white rounded-lg">
-                    <Image
-                        src={`https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(JSON.stringify({profile: userProfile, scenario: selectedScenario}))}`}
-                        width={250}
-                        height={250}
-                        alt="QR Code for health report"
-                        className="mx-auto"
-                    />
-                </div>
-              </DialogContent>
-            </Dialog>
-          </CardContent>
-        </Card>
       </div>
     </div>
   );
