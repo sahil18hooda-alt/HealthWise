@@ -5,3 +5,4 @@ import '@/ai/flows/generate-clinical-note.ts';
 import '@/ai/flows/analyze-lab-report.ts';
 import '@/ai/flows/analyze-prescription.ts';
 import '@/ai/flows/confirm-pill.ts';
+import '@/ai/flows/get-health-advice.ts';
