@@ -1,4 +1,3 @@
-'use server';
 /**
  * @fileOverview Data Transfer Objects (DTOs) for the analyze-prescription flow.
  *
