@@ -7,12 +7,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useAuth } from '@/context/AuthContext';
-import { Files, QrCode, Upload, Loader2, FileUp } from 'lucide-react';
+import { Files, QrCode, Upload, Loader2, FileUp, Copy } from 'lucide-react';
 import { getDocuments, uploadDocument } from './actions';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import Image from 'next/image';
 
 type Document = {
     id: string;
@@ -45,7 +47,13 @@ export default function HealthLockerPage() {
     const [documents, setDocuments] = useState<Document[]>([]);
     const [isLoadingDocs, setIsLoadingDocs] = useState(true);
     const formRef = useRef<HTMLFormElement>(null);
+    
+    const shareLink = typeof window !== 'undefined' ? `${window.location.origin}/shared-locker/${user?.uid}` : '';
 
+    const copyToClipboard = () => {
+        navigator.clipboard.writeText(shareLink);
+        toast({ title: 'Copied to clipboard!' });
+    }
 
     useEffect(() => {
         if (user) {
@@ -90,10 +98,39 @@ export default function HealthLockerPage() {
                         Welcome, {user.email}. Securely manage and share your medical documents.
                     </p>
                 </div>
-                <Button>
-                    <QrCode className="mr-2 h-4 w-4" />
-                    Share Access
-                </Button>
+                <Dialog>
+                    <DialogTrigger asChild>
+                        <Button>
+                            <QrCode className="mr-2 h-4 w-4" />
+                            Share Access
+                        </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-md">
+                        <DialogHeader>
+                            <DialogTitle>Share Your Health Locker</DialogTitle>
+                            <DialogDescription>
+                                Anyone with this link will be able to view your documents. Share with caution.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <div className="flex flex-col items-center justify-center space-y-4">
+                           <div className="p-4 bg-white rounded-lg">
+                             <Image 
+                                src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(shareLink)}`}
+                                alt="Sharing QR Code"
+                                width={200}
+                                height={200}
+                             />
+                           </div>
+                           <p className="text-sm text-muted-foreground">Or copy the link below</p>
+                           <div className="flex items-center w-full space-x-2">
+                                <Input value={shareLink} readOnly />
+                                <Button type="button" size="icon" onClick={copyToClipboard}>
+                                    <Copy className="h-4 w-4" />
+                                </Button>
+                            </div>
+                        </div>
+                    </DialogContent>
+                </Dialog>
             </div>
 
             <Card>
