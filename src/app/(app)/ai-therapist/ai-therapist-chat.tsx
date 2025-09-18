@@ -1,8 +1,6 @@
-
 'use client';
 
-import { useFormStatus } from 'react-dom';
-import { useActionState, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getResponse } from './actions';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -18,92 +16,45 @@ type Message = {
   content: string;
 };
 
-type FormState = {
-  data?: AITherapistOutput;
-  errors?: { newMessage?: string[] };
-  message?: string;
-} | null;
-
-function ChatForm({ formAction, messages }: { formAction: (formData: FormData) => void; messages: Message[] }) {
-  const { pending } = useFormStatus();
-  const formRef = useRef<HTMLFormElement>(null);
-
-  const handleFormSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const newMessage = formData.get('newMessage') as string;
-    if (newMessage.trim()) {
-      formAction(formData);
-      formRef.current?.reset();
-    }
-  };
-
-  return (
-    <form
-      ref={formRef}
-      onSubmit={handleFormSubmit}
-      className="flex items-center gap-2"
-    >
-      <input type="hidden" name="history" value={JSON.stringify(messages)} />
-      <Textarea
-        id="newMessage"
-        name="newMessage"
-        placeholder="Type your message..."
-        className="flex-1 resize-none"
-        rows={1}
-        required
-        disabled={pending}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' && !e.shiftKey) {
-            e.preventDefault();
-            formRef.current?.requestSubmit();
-          }
-        }}
-      />
-      <Button type="submit" size="icon" disabled={pending}>
-        {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-        <span className="sr-only">Send message</span>
-      </Button>
-    </form>
-  );
-}
-
 export function AITherapistChat() {
-  const [state, formAction, isPending] = useActionState<FormState, FormData>(getResponse, null);
   const { toast } = useToast();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
-  
   const [messages, setMessages] = useState<Message[]>([
     { role: 'model', content: "Hello, I'm Aura. I'm here to listen. What's on your mind today?" }
   ]);
+  const [newMessage, setNewMessage] = useState('');
+  const [isPending, setIsPending] = useState(false);
 
-  useEffect(() => {
-    if (state?.message) {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!newMessage.trim() || isPending) return;
+
+    const userMessage: Message = { role: 'user', content: newMessage };
+    const currentMessages = [...messages, userMessage];
+    
+    setMessages(currentMessages);
+    setNewMessage('');
+    setIsPending(true);
+
+    try {
+      const response = await getResponse({
+        history: messages,
+        newMessage: userMessage.content,
+      });
+      const aiMessage: Message = { role: 'model', content: response };
+      setMessages([...currentMessages, aiMessage]);
+    } catch (error) {
       toast({
         title: 'Error',
-        description: state.message,
+        description: 'Failed to get a response from the AI. Please try again.',
         variant: 'destructive',
       });
+      // OPTIONAL: remove the user's message if the API call fails
+      setMessages(messages);
+    } finally {
+      setIsPending(false);
     }
-    if (state?.data) {
-        // The user message is now part of the history from the server action
-        const lastUserMessage = JSON.parse(state.history?.at(-1) as string || '{}');
-        setMessages(prev => [
-            ...prev,
-            {role: 'user', content: lastUserMessage.content},
-            { role: 'model', content: state.data! }
-        ]);
-    }
-  }, [state]);
-
-  const handleFormAction = (formData: FormData) => {
-      const newMessage = formData.get('newMessage') as string;
-      if (newMessage.trim()) {
-          const currentMessages = [...messages, {role: 'user', content: newMessage}];
-          formData.set('history', JSON.stringify(currentMessages));
-          formAction(formData);
-      }
-  }
+  };
 
   useEffect(() => {
     if (scrollAreaRef.current) {
@@ -148,8 +99,31 @@ export function AITherapistChat() {
         </div>
       </ScrollArea>
       <div className="border-t p-4">
-         <ChatForm formAction={formAction} messages={messages}/>
-         {state?.errors?.newMessage && <p className="text-sm font-medium text-destructive mt-2">{state.errors.newMessage[0]}</p>}
+        <form
+          onSubmit={handleSubmit}
+          className="flex items-center gap-2"
+        >
+          <Textarea
+            value={newMessage}
+            onChange={(e) => setNewMessage(e.target.value)}
+            placeholder="Type your message..."
+            className="flex-1 resize-none"
+            rows={1}
+            required
+            disabled={isPending}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                // We need to reference the form to submit it.
+                e.currentTarget.form?.requestSubmit();
+              }
+            }}
+          />
+          <Button type="submit" size="icon" disabled={isPending || !newMessage.trim()}>
+            {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+            <span className="sr-only">Send message</span>
+          </Button>
+        </form>
       </div>
     </div>
   );
