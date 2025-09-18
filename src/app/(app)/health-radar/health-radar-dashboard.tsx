@@ -13,9 +13,8 @@ import { getHealthAdvice, GetHealthAdviceOutput } from '@/ai/flows/get-health-ad
 
 function RiskDial({ score }: { score: number }) {
   const clampedScore = Math.min(Math.max(score, 0), 100);
-  const circumference = 2 * Math.PI * 40; // 2 * pi * radius
-  const strokeDashoffset = circumference - (clampedScore / 100) * circumference;
-  const angle = (clampedScore / 100) * 180; // Map 0-100 score to 0-180 degrees
+  const circumference = 2 * Math.PI * 40; // 2 * pi * radius (where radius is 40)
+  const strokeDashoffset = circumference - (clampedScore / 100) * (circumference / 2);
 
   const getColor = (s: number) => {
     if (s > 75) return 'hsl(var(--destructive))';
@@ -25,7 +24,7 @@ function RiskDial({ score }: { score: number }) {
   const color = getColor(clampedScore);
 
   return (
-    <div className="relative w-48 h-24 flex items-end justify-center">
+    <div className="relative w-48 h-24 flex items-center justify-center">
       <svg viewBox="0 0 100 50" className="w-full h-full overflow-visible">
         {/* Background track */}
         <path
@@ -42,25 +41,15 @@ function RiskDial({ score }: { score: number }) {
           strokeWidth="10"
           fill="none"
           strokeLinecap="round"
-          strokeDasharray={circumference}
+          strokeDasharray={`${circumference / 2} ${circumference}`}
           strokeDashoffset={strokeDashoffset}
           className="transition-all duration-1000 ease-out"
         />
-        {/* Score text on the path */}
-        <text
-          x="50"
-          y="50"
-          textAnchor="middle"
-          dy="-15"
-          className="fill-foreground font-bold text-lg transition-all duration-1000 ease-out"
-          style={{ transform: `rotate(${angle}deg)`, transformOrigin: '50px 50px' }}
-        >
-          {clampedScore}
-        </text>
-         <text x="50" y="45" textAnchor="middle" className="text-xs fill-muted-foreground font-medium">
-          RISK SCORE
-        </text>
       </svg>
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
+        <span className="text-2xl font-bold fill-foreground">{clampedScore}</span>
+        <p className="text-xs text-muted-foreground font-medium -mt-1">RISK SCORE</p>
+      </div>
     </div>
   );
 }
