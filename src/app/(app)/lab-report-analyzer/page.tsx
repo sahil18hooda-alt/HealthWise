@@ -14,7 +14,7 @@ export default function LabReportAnalyzerPage() {
               <div>
                 <CardTitle className="text-2xl">AI Lab Report Analyzer</CardTitle>
                 <CardDescription>
-                  Upload an image of your lab report to get an AI-powered analysis and recommendations.
+                  Upload an image or PDF of your lab report to get an AI-powered analysis and recommendations.
                 </CardDescription>
               </div>
           </div>

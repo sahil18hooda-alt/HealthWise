@@ -6,7 +6,7 @@ import { getLabReportAnalysis } from './actions';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, Upload, AlertTriangle, ShieldCheck, FileCheck2, Info } from 'lucide-react';
+import { Loader2, Upload, AlertTriangle, ShieldCheck, FileCheck2, Info, FileType } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import type { AnalyzeLabReportOutput } from '@/ai/flows/analyze-lab-report';
 import Image from 'next/image';
@@ -37,6 +37,7 @@ export function LabReportForm() {
   const resultsRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [fileType, setFileType] = useState<string | null>(null);
   const [hiddenInputValue, setHiddenInputValue] = useState<string>('');
 
   useEffect(() => {
@@ -55,6 +56,7 @@ export function LabReportForm() {
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
+      setFileType(file.type);
       const reader = new FileReader();
       reader.onloadend = () => {
         const dataUrl = reader.result as string;
@@ -74,7 +76,7 @@ export function LabReportForm() {
       <form ref={formRef} action={formAction} className="space-y-6">
         <input type="hidden" name="reportImage" value={hiddenInputValue} />
         <div className="grid w-full gap-2">
-            <Label>Upload Lab Report Image</Label>
+            <Label>Upload Lab Report Image or PDF</Label>
             <div 
               className="mt-2 flex justify-center rounded-lg border border-dashed border-gray-900/25 px-6 py-10 dark:border-gray-100/25 cursor-pointer"
               onClick={handleUploadClick}
@@ -82,17 +84,21 @@ export function LabReportForm() {
               <div className="text-center">
                   {previewUrl ? (
                     <div className="relative mx-auto w-fit">
-                        <Image src={previewUrl} alt="Lab report preview" width={200} height={250} className="rounded-md object-contain" />
+                        {fileType && fileType.startsWith('image/') ? (
+                            <Image src={previewUrl} alt="Lab report preview" width={200} height={250} className="rounded-md object-contain" />
+                        ) : (
+                            <FileType className="mx-auto h-12 w-12 text-gray-400" aria-hidden="true" />
+                        )}
                     </div>
                   ) : (
                     <FileCheck2 className="mx-auto h-12 w-12 text-gray-400" aria-hidden="true" />
                   )}
                   <div className="mt-4 flex text-sm leading-6 text-gray-600 dark:text-gray-300">
                       <p className="pl-1">
-                        {previewUrl ? 'Click to change image' : 'Click to upload a file'}
+                        {previewUrl ? 'Click to change file' : 'Click to upload a file'}
                       </p>
                   </div>
-                  <p className="text-xs leading-5 text-gray-600 dark:text-gray-400">PNG, JPG, GIF up to 10MB</p>
+                  <p className="text-xs leading-5 text-gray-600 dark:text-gray-400">PDF, PNG, JPG, GIF up to 10MB</p>
               </div>
             </div>
             <input
@@ -101,7 +107,7 @@ export function LabReportForm() {
               name="reportImage-upload"
               type="file"
               className="sr-only"
-              accept="image/*"
+              accept="image/*,application/pdf"
               onChange={handleFileChange}
             />
              {state?.errors?.reportImage && <p className="text-sm font-medium text-destructive">{state.errors.reportImage[0]}</p>}
