@@ -5,9 +5,9 @@ import { z } from 'zod';
 
 const reportSchema = z.object({
   reportImage: z.string({
-    required_error: 'Please upload an image of your lab report.',
-    invalid_type_error: 'Please upload an image of your lab report.',
-  }).min(1, { message: 'Please upload an image of your lab report.' }),
+    required_error: 'Please upload an image or PDF of your lab report.',
+    invalid_type_error: 'Please upload an image or PDF of your lab report.',
+  }).min(1, { message: 'Please upload an image or PDF of your lab report.' }),
 });
 
 export async function getLabReportAnalysis(prevState: any, formData: FormData) {
@@ -28,6 +28,6 @@ export async function getLabReportAnalysis(prevState: any, formData: FormData) {
     return { data: result };
   } catch (error) {
     console.error(error);
-    return { message: 'An unexpected error occurred while analyzing the lab report. The model may not be able to process this image. Please try another one.' };
+    return { message: 'An unexpected error occurred while analyzing the lab report. The model may not be able to process this file. Please try another one.' };
   }
 }
