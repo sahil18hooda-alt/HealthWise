@@ -7,10 +7,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useAuth } from '@/context/AuthContext';
-import { Files, QrCode, Upload, Loader2 } from 'lucide-react';
+import { Files, QrCode, Upload, Loader2, FileUp } from 'lucide-react';
 import { getDocuments, uploadDocument } from './actions';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 type Document = {
     id: string;
@@ -43,8 +45,6 @@ export default function HealthLockerPage() {
     const [documents, setDocuments] = useState<Document[]>([]);
     const [isLoadingDocs, setIsLoadingDocs] = useState(true);
     const formRef = useRef<HTMLFormElement>(null);
-    const fileInputRef = useRef<HTMLInputElement>(null);
-    const [fileName, setFileName] = useState('');
 
 
     useEffect(() => {
@@ -67,7 +67,6 @@ export default function HealthLockerPage() {
         }
         if (state?.success) {
             formRef.current?.reset();
-            setFileName('');
              if (user) {
                 setIsLoadingDocs(true);
                 getDocuments(user.uid).then(docs => {
@@ -104,29 +103,10 @@ export default function HealthLockerPage() {
                         <CardTitle>Upload New Document</CardTitle>
                         <CardDescription>Upload a new medical file to your secure locker. Max file size: 10MB.</CardDescription>
                     </CardHeader>
-                    <CardContent>
-                        <div className="flex justify-center rounded-lg border border-dashed border-gray-900/25 px-6 py-10 dark:border-gray-100/25">
-                           <div className="text-center">
-                                <Files className="mx-auto h-12 w-12 text-gray-400" />
-                                <div className="mt-4 flex text-sm leading-6">
-                                    <label
-                                        htmlFor="file-upload"
-                                        className="relative cursor-pointer rounded-md font-semibold text-primary focus-within:outline-none focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 hover:text-primary/80"
-                                    >
-                                        <span>{fileName || 'Upload a file'}</span>
-                                        <input 
-                                            ref={fileInputRef} 
-                                            id="file-upload" 
-                                            name="file-upload" 
-                                            type="file" 
-                                            className="sr-only" 
-                                            onChange={(e) => setFileName(e.target.files?.[0]?.name || '')}
-                                        />
-                                    </label>
-                                    { !fileName && <p className="pl-1">or drag and drop</p> }
-                                </div>
-                                <p className="text-xs leading-5 text-muted-foreground">PDF, PNG, JPG up to 10MB</p>
-                            </div>
+                    <CardContent className="space-y-4">
+                        <div className="grid w-full max-w-sm items-center gap-1.5">
+                            <Label htmlFor="file-upload">Document</Label>
+                            <Input id="file-upload" name="file-upload" type="file" required />
                         </div>
                         {state?.errors?.file && <p className="text-sm font-medium text-destructive mt-2">{state.errors.file[0]}</p>}
                         <div className="mt-6 flex justify-end">
